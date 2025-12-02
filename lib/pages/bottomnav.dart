@@ -1,7 +1,7 @@
 import 'package:booking_app/pages/booking.dart';
+import 'package:booking_app/pages/discover.dart';
 import 'package:booking_app/pages/home.dart';
 import 'package:booking_app/pages/profile.dart';
-import 'package:booking_app/pages/wallet.dart';
 import 'package:flutter/material.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart'; // ✅ You forgot this import
 
@@ -17,8 +17,7 @@ class _BottomnavState extends State<Bottomnav> {
   late Home homePage;
   late BookingDashboardPage bookingPage;
   late ProfilePage profilePage;
-  late Wallet wallet;
-
+ late DiscoverPage discoverPage;
   int currentTabIndex = 0;
 
   @override
@@ -27,9 +26,8 @@ class _BottomnavState extends State<Bottomnav> {
     homePage = Home();
     bookingPage = const BookingDashboardPage();
     profilePage = const ProfilePage();
-    wallet = Wallet();
-
-    pages = [homePage, bookingPage, wallet, profilePage];
+    discoverPage= DiscoverPage();
+    pages = [homePage, bookingPage,discoverPage, profilePage];
   }
 
   @override
@@ -39,7 +37,7 @@ class _BottomnavState extends State<Bottomnav> {
       bottomNavigationBar: CurvedNavigationBar(
         height: 70,
         backgroundColor: Colors.white,
-        color: Colors.black,
+        color: const Color.fromARGB(255, 0, 0, 0),
         animationDuration: const Duration(milliseconds: 500),
         onTap: (int index) {
           setState(() {
@@ -49,8 +47,9 @@ class _BottomnavState extends State<Bottomnav> {
         items: const [
           Icon(Icons.home, color: Colors.white, size: 30.0),
           Icon(Icons.shopping_bag, color: Colors.white, size: 30.0),
-          Icon(Icons.wallet, color: Colors.white, size: 30.0),
+          Icon(Icons.explore, color: Colors.white, size: 30.0),
           Icon(Icons.person, color: Colors.white, size: 30.0),
+
         ],
       ),
     );

@@ -1,6 +1,7 @@
 
 // ignore_for_file: use_build_context_synchronously, unused_import
 
+import 'package:booking_app/pages/transport.dart';
 import 'package:booking_app/pages/wallet.dart';
 import 'package:booking_app/pages/signup.dart';
 import 'package:booking_app/pages/verification.dart';
@@ -108,7 +109,7 @@ class _LoginState extends State<Login> {
       if (email == "admin@gmail.com" && password == "admin123") {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const Wallet()),
+          MaterialPageRoute(builder: (context) => const TransportPage()),
         );
       } else {
         Navigator.pushReplacement(

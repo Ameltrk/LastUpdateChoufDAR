@@ -27,10 +27,10 @@ class _TransportPageState extends State<TransportPage> with SingleTickerProvider
     "images/Toyota_Prado.jpg",
     "images/Kia_Picanto.jpg",
     "images/Hyundai H1.jpg",
-    "images/Mercedes-Benz Classe E.png",
-    "images/Renault Clio.png",
-    "images/Golf 8.png",
-    "images/Range Rover.png",
+    "images/Mercedes-Benz Classe E.jpg",
+    "images/Renault Clio.jpg",
+    "images/Golf 8.jpg",
+    "images/Range Rover.jpg",
   ];
 
   bool get _isAdmin {
@@ -272,7 +272,7 @@ class _TransportPageState extends State<TransportPage> with SingleTickerProvider
                         "transmission": transmission,
                         "fuel": fuel,
                         // Sauvegarde le chemin "images/..."
-                        "image": selectedImage ?? "images/Hyundai Accent.png", 
+                        "image": selectedImage ?? "images/Hyundai Accent.jpg", 
                         "rating": 5.0,
                         "reviews": 0,
                         "available": true,

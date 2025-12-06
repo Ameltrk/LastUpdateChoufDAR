@@ -853,7 +853,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 
-import 'roles.dart'; // Your page to navigate after verification
+import 'roles.dart';
 
 enum VerificationStep { intro, document, selfie, processing, success, failed }
 
@@ -915,50 +915,36 @@ class _VerificationPageState extends State<VerificationPage> {
       await sendToVerificationAPI();
     }
   }
-Future<void> sendToVerificationAPI() async {
-  if (documentPath == null || selfiePath == null) return;
 
-  print("Sending files to verification API...");
-  print("Document path: $documentPath");
-  print("Selfie path: $selfiePath");
+  Future<void> sendToVerificationAPI() async {
+    if (documentPath == null || selfiePath == null) return;
 
-  try {
-    var request = http.MultipartRequest(
-      'POST',
-      Uri.parse('http://10.0.2.2:5000/verify'),
-    );
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('http://10.0.2.2:5000/verify'),
+      );
 
-    request.files.add(await http.MultipartFile.fromPath('document', documentPath!));
-    request.files.add(await http.MultipartFile.fromPath('selfie', selfiePath!));
+      request.files.add(await http.MultipartFile.fromPath('document', documentPath!));
+      request.files.add(await http.MultipartFile.fromPath('selfie', selfiePath!));
 
-    print("Request prepared, sending...");
-    var response = await request.send();
+      var response = await request.send();
 
-    print("Response received with status code: ${response.statusCode}");
-
-    if (response.statusCode == 200) {
-      var responseBody = await response.stream.bytesToString();
-      print("Response body: $responseBody");
-
-      setState(() => currentStep = VerificationStep.success);
-    } else {
-      var responseBody = await response.stream.bytesToString();
-      print("Error response body: $responseBody");
-
+      if (response.statusCode == 200) {
+        setState(() => currentStep = VerificationStep.success);
+      } else {
+        setState(() => currentStep = VerificationStep.intro);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Verification failed. Please try again.')),
+        );
+      }
+    } catch (e) {
       setState(() => currentStep = VerificationStep.intro);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Verification failed. Please try again.')),
+        SnackBar(content: Text('Error: $e')),
       );
     }
-  } catch (e) {
-    print("Exception during API call: $e");
-    setState(() => currentStep = VerificationStep.intro);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Error: $e')),
-    );
   }
-}
-
 
   void goToHome() {
     Navigator.pushReplacement(
@@ -1004,13 +990,16 @@ Future<void> sendToVerificationAPI() async {
     );
   }
 
-  // ------------------------ Header ------------------------
+  // ------------------------ Header (GRADIENT BLUE THEME) ------------------------
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 60, 16, 20),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1E3A8A), Color(0xFF1E40AF)],
+          colors: [
+            Color(0xFF1D4ED8),
+            Color(0xFF1E3A8A),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1033,7 +1022,7 @@ Future<void> sendToVerificationAPI() async {
           const SizedBox(height: 12),
           LinearProgressIndicator(
             value: progress,
-            backgroundColor: Colors.blue[800],
+            backgroundColor: Colors.white24,
             color: Colors.white,
             minHeight: 6,
           ),
@@ -1051,7 +1040,7 @@ Future<void> sendToVerificationAPI() async {
           CircleAvatar(
             radius: 50,
             backgroundColor: Colors.blue[100],
-            child: const Icon(LucideIcons.shield, color: Colors.blue, size: 40),
+            child: const Icon(LucideIcons.shield, color: Color(0xFF1D4ED8), size: 40),
           ),
           const SizedBox(height: 20),
           const Text("Vérification d'identité",
@@ -1060,7 +1049,7 @@ Future<void> sendToVerificationAPI() async {
           const Text(
             "Pour garantir la sécurité de notre communauté, nous utilisons une vérification par IA. Le processus est rapide et sécurisé.",
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Color.fromARGB(255, 54, 56, 68)),
           ),
           const SizedBox(height: 24),
           _buildIntroFeature(
@@ -1074,11 +1063,13 @@ Future<void> sendToVerificationAPI() async {
           const SizedBox(height: 24),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: const Color(0xFF1D4ED8),
               minimumSize: const Size(double.infinity, 48),
             ),
             onPressed: () => setState(() => currentStep = VerificationStep.document),
-            child: const Text("Commencer la vérification"),
+            child: const Text("Commencer la vérification"
+                       ,
+            style: TextStyle(color: Color.fromARGB(255, 255, 255, 255)),),
           ),
         ],
       ),
@@ -1093,7 +1084,7 @@ Future<void> sendToVerificationAPI() async {
           CircleAvatar(
             radius: 24,
             backgroundColor: Colors.blue[50],
-            child: Icon(icon, color: Colors.blue, size: 20),
+            child: Icon(icon, color: Color(0xFF1D4ED8), size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1121,12 +1112,12 @@ Future<void> sendToVerificationAPI() async {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           const Text("Prenez une photo claire de votre carte d'identité ou passeport.",
-              style: TextStyle(color: Colors.grey)),
+              style: TextStyle(color: Color.fromARGB(255, 92, 89, 89))),
           const SizedBox(height: 24),
           Card(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Colors.grey, width: 1.5)),
+                side: const BorderSide(color: Color.fromARGB(255, 245, 240, 240), width: 1.5)),
             color: Colors.grey[100],
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -1137,21 +1128,25 @@ Future<void> sendToVerificationAPI() async {
                           CircleAvatar(
                             radius: 40,
                             backgroundColor: Colors.blue[100],
-                            child: const Icon(LucideIcons.upload, color: Colors.blue, size: 32),
+                            child: const Icon(LucideIcons.upload, color: Color(0xFF1D4ED8), size: 32),
                           ),
                           const SizedBox(height: 16),
                           const Text("Télécharger votre document"),
                           const SizedBox(height: 8),
                           const Text("Formats acceptés : JPG, PNG, PDF",
-                              style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              style: TextStyle(fontSize: 12, color: Color.fromARGB(255, 84, 82, 82))),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF1E3A8A),
+                                backgroundColor: const Color(0xFF1D4ED8),
                                 minimumSize: const Size(double.infinity, 44)),
                             onPressed: pickDocument,
-                            icon: const Icon(LucideIcons.camera, size: 18),
-                            label: const Text("Prendre une photo"),
+                            icon: const Icon(LucideIcons.camera, size: 18, color: Colors.white,),
+                            label: const Text(
+                                "Prendre une photo",
+                                style: TextStyle(color: Colors.white),
+                              ),
+
                           ),
                           const SizedBox(height: 8),
                           OutlinedButton.icon(
@@ -1168,7 +1163,7 @@ Future<void> sendToVerificationAPI() async {
                           Text("Document téléchargé !",
                               style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600)),
                           Text("Passage à l'étape suivante...",
-                              style: TextStyle(color: Colors.grey)),
+                              style: TextStyle(color: Color.fromARGB(255, 248, 247, 247))),
                         ],
                       ),
               ),
@@ -1191,7 +1186,7 @@ Future<void> sendToVerificationAPI() async {
           const SizedBox(height: 4),
           const Text(
             "Prenez un selfie pour vérifier votre identité avec notre IA.",
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Color.fromARGB(255, 84, 80, 80)),
           ),
           const SizedBox(height: 24),
           Card(
@@ -1210,22 +1205,24 @@ Future<void> sendToVerificationAPI() async {
                                 width: 160,
                                 height: 160,
                                 decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.blue, width: 3),
+                                  border: Border.all(color: Color(0xFF1D4ED8), width: 3),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(LucideIcons.camera, color: Colors.blue, size: 48),
+                                child: const Icon(LucideIcons.camera, color: Color(0xFF1D4ED8), size: 48),
                               ),
                             ],
                           ),
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF1E3A8A),
+                                backgroundColor: const Color(0xFF1D4ED8),
                                 minimumSize: const Size(double.infinity, 44)),
                             onPressed: takeSelfie,
-                            icon: const Icon(LucideIcons.camera, size: 18),
-                            label: const Text("Prendre un selfie"),
-                          ),
+                            icon: const Icon(LucideIcons.camera, size: 18, color: Colors.white,),
+                            label: const Text(
+                                "Prendre une photo",
+                                style: TextStyle(color: Colors.white),
+                              ),)
                         ],
                       )
                     : Column(
@@ -1235,7 +1232,7 @@ Future<void> sendToVerificationAPI() async {
                           Text("Photo capturée !",
                               style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600)),
                           Text("Vérification en cours...",
-                              style: TextStyle(color: Colors.grey)),
+                              style: TextStyle(color: Color.fromARGB(255, 212, 203, 203))),
                         ],
                       ),
               ),
@@ -1253,14 +1250,16 @@ Future<void> sendToVerificationAPI() async {
       child: Column(
         children: const [
           SizedBox(height: 40),
-          CircularProgressIndicator(color: Colors.blue),
+          CircularProgressIndicator(color: Color(0xFF1D4ED8)),
           SizedBox(height: 24),
           Text("Vérification en cours...",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           SizedBox(height: 8),
-          Text("Notre IA analyse vos documents, cela ne prendra que quelques secondes.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey)),
+          Text(
+            "Notre IA analyse vos documents, cela ne prendra que quelques secondes.",
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color.fromARGB(255, 95, 90, 90)),
+          ),
         ],
       ),
     );
@@ -1284,12 +1283,12 @@ Future<void> sendToVerificationAPI() async {
           const Text(
             "Votre identité a été vérifiée avec succès. Vous pouvez maintenant profiter de tous les services choufDAR.",
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Color.fromARGB(255, 79, 75, 75)),
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: const Color(0xFF1D4ED8),
               minimumSize: const Size(double.infinity, 48),
             ),
             onPressed: goToHome,
@@ -1324,7 +1323,7 @@ Future<void> sendToVerificationAPI() async {
           const SizedBox(height: 20),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: const Color(0xFF1D4ED8),
               minimumSize: const Size(double.infinity, 48),
             ),
             onPressed: () {
@@ -1344,3 +1343,4 @@ Future<void> sendToVerificationAPI() async {
     );
   }
 }
+

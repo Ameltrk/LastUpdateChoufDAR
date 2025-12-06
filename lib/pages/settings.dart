@@ -1,5 +1,3 @@
-// settings.dart
-
 import 'package:flutter/material.dart';
 import 'package:booking_app/pages/edit_profile.dart'; // Assurez-vous que le chemin est correct
 

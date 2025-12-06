@@ -54,20 +54,33 @@ class _BookingDashboardPageState extends State<BookingDashboardPage>
         .toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("My Bookings"),
-        backgroundColor: const Color(0xFF1E3A8A),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.grey.shade300,
-          indicatorColor: Colors.white,
-          tabs: const [
-            Tab(icon: Icon(Icons.calendar_today), text: "Upcoming"),
-            Tab(icon: Icon(Icons.history), text: "Past"),
-          ],
-        ),
+     appBar: AppBar(
+  title: const Text("My Bookings"),
+  elevation: 0,
+  flexibleSpace: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          Color(0xFF1E3A8A),
+          Color(0xFF3B82F6),
+        ],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
       ),
+    ),
+  ),
+  bottom: TabBar(
+    controller: _tabController,
+    labelColor: Colors.white,
+    unselectedLabelColor: Colors.white70,
+    indicatorColor: Colors.white,
+    tabs: const [
+      Tab(icon: Icon(Icons.calendar_today), text: "Upcoming"),
+      Tab(icon: Icon(Icons.history), text: "Past"),
+    ],
+  ),
+),
+
       body: TabBarView(
         controller: _tabController,
         children: [

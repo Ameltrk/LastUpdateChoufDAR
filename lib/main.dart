@@ -117,7 +117,6 @@
 
 
 
-
 import 'package:booking_app/pages/checkSession.dart';
 import 'package:booking_app/pages/wallet.dart';
 import 'package:flutter/material.dart';
@@ -139,6 +138,10 @@ import 'package:booking_app/pages/signup.dart';
 import 'package:booking_app/pages/booking.dart';
 import 'package:booking_app/pages/bottomnav.dart';
 
+
+
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -153,6 +156,19 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'ChoufDAR',
       debugShowCheckedModeBanner: false,
+
+      // ⭐⭐ AJOUT OBLIGATOIRE POUR LE DATE PICKER ⭐⭐
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('fr'),
+        Locale('en'),
+      ],
+      // ⭐⭐ FIN FIX ⭐⭐
+
       theme: ThemeData(
         primaryColor: const Color(0xFF1E3C72),
         scaffoldBackgroundColor: Colors.white,
@@ -161,21 +177,17 @@ class MyApp extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 0,
         ),
-
       ),
 
-      // Initial page
       initialRoute: '/landing',
 
-      // Named routes for full navigation control
       routes: {
-        
         '/landing': (context) => const LandingPage(),
-       '/verification': (context) => VerificationPage(onComplete: () {  },),
+        '/verification': (context) => VerificationPage(onComplete: () {}),
         '/role_selection': (context) => const RoleSelectionPage(),
-        '/home_simple': (context) => const Bottomnav(), // simple user home
-        '/home_owner': (context) => const PlaceDetail(), // replace with owner home if you have
-        '/detail': (context) => const DetailPage(placeData: {},),
+        '/home_simple': (context) => const Bottomnav(),
+        '/home_owner': (context) => const PlaceDetail(),
+        '/detail': (context) => const DetailPage(placeData: {}),
         '/place_detail': (context) => const PlaceDetail(),
         '/wallet': (context) => const Wallet(),
         '/transport': (context) => const TransportPage(),
@@ -186,7 +198,7 @@ class MyApp extends StatelessWidget {
         '/signup': (context) => const Signup(),
         '/booking': (context) => const BookingDashboardPage(),
         '/bottomnav': (context) => const Bottomnav(),
-
+        "/home": (context) => const Home(),
       },
     );
   }

@@ -1,6 +1,6 @@
 
 import 'dart:io';
-import 'package:booking_app/bookingowner/ouner_home.dart';
+import 'package:booking_app/pages/bottomnav.dart';
 import 'package:booking_app/pages/home.dart';
 import 'package:booking_app/services/database.dart';
 import 'package:booking_app/services/widget_support.dart';
@@ -32,9 +32,9 @@ class _PlaceDetailState extends State<PlaceDetail> {
   TextEditingController placedesccontroller = TextEditingController();
   TextEditingController externalImageController = TextEditingController();
 
-  final cloudinary = CloudinaryPublic('dzoggzlah', 'choufDARimages', cache: false);
+  final cloudinary =
+      CloudinaryPublic('dzoggzlah', 'choufDARimages', cache: false);
 
-  // Pick image from gallery
   Future getImage() async {
     var image = await _picker.pickImage(source: ImageSource.gallery);
     if (image != null) {
@@ -44,7 +44,6 @@ class _PlaceDetailState extends State<PlaceDetail> {
     }
   }
 
-  // Upload place details to Firestore
   Future uploadPlaceDetails() async {
     if (placenamecontroller.text.isEmpty ||
         placechargescontroller.text.isEmpty ||
@@ -53,7 +52,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.redAccent,
-          content: Text("⚠️ Please fill all fields before submitting!",
+          content: Text("⚠️ Merci de remplir tous les champs !",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
       );
@@ -70,21 +69,19 @@ class _PlaceDetailState extends State<PlaceDetail> {
       String addId = randomAlphaNumeric(10);
       String? imageUrl;
 
-      // If local image is selected, upload to Cloudinary
       if (selectedImage != null) {
-        CloudinaryResponse response =
-            await cloudinary.uploadFile(CloudinaryFile.fromFile(selectedImage!.path, resourceType: CloudinaryResourceType.Image));
+        CloudinaryResponse response = await cloudinary.uploadFile(
+          CloudinaryFile.fromFile(selectedImage!.path,
+              resourceType: CloudinaryResourceType.Image),
+        );
         imageUrl = response.secureUrl;
-      }
-      // If external URL is provided, use it
-      else if (externalImageController.text.isNotEmpty) {
+      } else if (externalImageController.text.isNotEmpty) {
         imageUrl = externalImageController.text;
       }
 
-      // Prepare place data
       Map<String, dynamic> addPlace = {
         "Id": addId,
-        "Image": imageUrl ?? "", // Can be empty if no image provided
+        "Image": imageUrl ?? "",
         "PlaceName": placenamecontroller.text,
         "PlaceCharges": placechargescontroller.text,
         "PlaceAddress": placeaddresscontroller.text,
@@ -96,28 +93,31 @@ class _PlaceDetailState extends State<PlaceDetail> {
         "CreatedAt": FieldValue.serverTimestamp(),
       };
 
-      // Save to Firestore
       await DatabaseMethods().addPlaceInfo(addPlace, addId);
 
-      Navigator.pop(context); // close loading
+      Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.green,
-          content: Text("✅ Place details uploaded successfully!",
+          content: Text("✅ Ajouter avec succès !",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
       );
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const Home()),
-      );
+Navigator.pushAndRemoveUntil(
+  context,
+  MaterialPageRoute(
+    builder: (context) => const Bottomnav(), // ⬅️ très important !
+  ),
+  (route) => false,
+);
+
     } catch (e) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
-          content: Text("❌ Upload failed: $e",
+          content: Text("❌ Erreur : $e",
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
       );
@@ -127,145 +127,170 @@ class _PlaceDetailState extends State<PlaceDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue,
       body: Container(
-        margin: const EdgeInsets.only(top: 40.0),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text("Place Details", style: AppWidget.boldtextstyle(26.0)),
-              ],
-            ),
-            const SizedBox(height: 20.0),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF1E3C72),
+              Color(0xFF2A5298),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Text(
+                "Ajouter un Hébergement",
+                style: AppWidget.boldtextstyle(26.0)
+                    .copyWith(color: Colors.white),
+              ),
+              const SizedBox(height: 20),
+
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(35)),
                   ),
-                ),
-                width: MediaQuery.of(context).size.width,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 20.0),
-                      // Image Picker
-                      selectedImage != null
-                          ? SizedBox(
-                              height: 200,
-                              width: 200,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20.0),
-                                child: Image.file(selectedImage!, fit: BoxFit.cover),
-                              ),
-                            )
-                          : GestureDetector(
-                              onTap: getImage,
-                              child: Center(
-                                child: Container(
-                                  height: 200,
-                                  width: 200,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(width: 2.0, color: Colors.black45),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: selectedImage != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: Image.file(
+                                    selectedImage!,
+                                    height: 200,
+                                    width: 200,
+                                    fit: BoxFit.cover,
                                   ),
-                                  child: const Icon(Icons.camera_alt, color: Colors.blue, size: 30),
+                                )
+                              : GestureDetector(
+                                  onTap: getImage,
+                                  child: Container(
+                                    height: 200,
+                                    width: 200,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                          color: Colors.blueAccent, width: 2),
+                                      color: Colors.blue.withOpacity(.05),
+                                    ),
+                                    child: const Icon(Icons.camera_alt,
+                                        color: Colors.blue, size: 35),
+                                  ),
                                 ),
-                              ),
-                            ),
-                      const SizedBox(height: 10),
-                      Text("Or enter External Image URL", style: AppWidget.normaltextstyle(18)),
-                      const SizedBox(height: 5),
-                      buildTextField(externalImageController, "https://example.com/image.jpg"),
-                      const SizedBox(height: 20.0),
-                      Text("Place Name", style: AppWidget.normaltextstyle(20.0)),
-                      const SizedBox(height: 5.0),
-                      buildTextField(placenamecontroller, "Enter Place Name"),
-                      const SizedBox(height: 20.0),
-                      Text("Room Charges", style: AppWidget.normaltextstyle(20.0)),
-                      const SizedBox(height: 5.0),
-                      buildTextField(placechargescontroller, "Enter Room Charges"),
-                      const SizedBox(height: 20.0),
-                      Text("Place Address", style: AppWidget.normaltextstyle(20.0)),
-                      const SizedBox(height: 5.0),
-                      buildTextField(placeaddresscontroller, "Enter Place Address"),
-                      const SizedBox(height: 20.0),
-                      Text("Services Offered", style: AppWidget.normaltextstyle(20.0)),
-                      const SizedBox(height: 5.0),
-                      buildServiceCheckbox("WiFi", Icons.wifi, isChecked, (val) => setState(() => isChecked = val!)),
-                      buildServiceCheckbox("HDTV", Icons.tv, isChecked1, (val) => setState(() => isChecked1 = val!)),
-                      buildServiceCheckbox("Kitchen", Icons.kitchen, isChecked2, (val) => setState(() => isChecked2 = val!)),
-                      buildServiceCheckbox("Bathroom", Icons.bathroom, isChecked3, (val) => setState(() => isChecked3 = val!)),
-                      const SizedBox(height: 20.0),
-                      Text("Place Description", style: AppWidget.normaltextstyle(20.0)),
-                      const SizedBox(height: 5.0),
-                      Container(
-                        padding: const EdgeInsets.only(left: 20.0),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFececf8),
-                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: TextField(
-                          controller: placedesccontroller,
-                          maxLines: 6,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            hintText: "Enter About Place",
-                            hintStyle: AppWidget.normaltextstyle(18.0),
+
+                        const SizedBox(height: 15),
+                        Text("Ou URL de l'image :", style: titleStyle()),
+                        buildTextField(externalImageController,
+                            "https://exemple.com/image.jpg"),
+
+                        const SizedBox(height: 20),
+                        Text("Nom du lieu", style: titleStyle()),
+                        buildTextField(placenamecontroller, "Entrez le nom"),
+
+                        const SizedBox(height: 20),
+                        Text("Prix / Nuit", style: titleStyle()),
+                        buildTextField(placechargescontroller, "Ex : 250"),
+
+                        const SizedBox(height: 20),
+                        Text("Adresse", style: titleStyle()),
+                        buildTextField(placeaddresscontroller, "Entrez l'adresse"),
+
+                        const SizedBox(height: 20),
+                        Text("Services inclus", style: titleStyle()),
+                        serviceTile("WiFi", Icons.wifi, isChecked,
+                            (v) => setState(() => isChecked = v!)),
+                        serviceTile("HDTV", Icons.tv, isChecked1,
+                            (v) => setState(() => isChecked1 = v!)),
+                        serviceTile("Cuisine", Icons.kitchen, isChecked2,
+                            (v) => setState(() => isChecked2 = v!)),
+                        serviceTile("Salle de bain", Icons.bathroom, isChecked3,
+                            (v) => setState(() => isChecked3 = v!)),
+
+                        const SizedBox(height: 20),
+                        Text("Description", style: titleStyle()),
+                        Container(
+                          padding: const EdgeInsets.all(15),
+                          decoration: fieldDecoration(),
+                          child: TextField(
+                            controller: placedesccontroller,
+                            maxLines: 5,
+                            decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              hintText: "Décrivez le lieu...",
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20.0),
-                      GestureDetector(
-                        onTap: uploadPlaceDetails,
-                        child: Center(
+
+                        const SizedBox(height: 25),
+                        GestureDetector(
+                          onTap: uploadPlaceDetails,
                           child: Container(
                             height: 60,
-                            decoration: BoxDecoration(color: Colors.blue, borderRadius: BorderRadius.circular(10)),
-                            width: MediaQuery.of(context).size.width / 1.5,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
+                              ),
+                            ),
                             child: Center(
-                              child: Text("Submit", style: AppWidget.boldtextstyle(26.0)),
+                              child: Text(
+                                "Soumettre",
+                                style: AppWidget.boldtextstyle(24)
+                                    .copyWith(color: Colors.white),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20.0),
-                    ],
+                        const SizedBox(height: 30),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              )
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget buildTextField(TextEditingController controller, String hint) {
+  TextStyle titleStyle() =>
+      AppWidget.normaltextstyle(20).copyWith(color: Colors.black87);
+
+  BoxDecoration fieldDecoration() => BoxDecoration(
+        color: const Color(0xFFF5F7FA),
+        borderRadius: BorderRadius.circular(12),
+      );
+
+  Widget buildTextField(TextEditingController c, String hint) {
     return Container(
-      padding: const EdgeInsets.only(left: 20.0),
-      decoration: BoxDecoration(color: const Color(0xFFececf8), borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      decoration: fieldDecoration(),
       child: TextField(
-        controller: controller,
-        decoration: InputDecoration(border: InputBorder.none, hintText: hint, hintStyle: AppWidget.normaltextstyle(18.0)),
+        controller: c,
+        decoration: InputDecoration(
+            border: InputBorder.none, hintText: hint, hintStyle: const TextStyle(fontSize: 16)),
       ),
     );
   }
 
-  Widget buildServiceCheckbox(String label, IconData icon, bool value, Function(bool?) onChanged) {
+  Widget serviceTile(String label, IconData icon, bool value, Function(bool?) onChanged) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Checkbox(value: value, onChanged: onChanged),
-        Icon(icon, color: const Color.fromARGB(255, 16, 98, 164), size: 30.0),
-        const SizedBox(width: 10.0),
-        Text(label, style: AppWidget.normaltextstyle(23.0)),
+        Checkbox(value: value, onChanged: onChanged, activeColor: Colors.blue),
+        Icon(icon, color: Colors.blue, size: 28),
+        const SizedBox(width: 10),
+        Text(label, style: AppWidget.normaltextstyle(20)),
       ],
     );
   }

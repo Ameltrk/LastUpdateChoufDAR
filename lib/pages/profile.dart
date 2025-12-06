@@ -1,10 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-// Importations ajoutées pour la navigation
-import 'package:booking_app/pages/settings.dart';
-import 'package:booking_app/pages/booking.dart';
-// import 'votre_chemin/database.dart'; // Laissez cette ligne si vous utilisez DatabaseMethods
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -14,69 +12,72 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final User? user = FirebaseAuth.instance.currentUser;
-  late Future<DocumentSnapshot> _profileFuture;
-
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final User? _user = FirebaseAuth.instance.currentUser;
+  late Future<DocumentSnapshot<Map<String, dynamic>>> _profileFuture;
 
   @override
   void initState() {
     super.initState();
-    if (user != null) {
-      _profileFuture = _firestore.collection("users").doc(user!.uid).get();
-    }
-  }
-
-  String _getInitials(String fullName) {
-    if (fullName.isEmpty) return '??';
-    final parts = fullName.trim().split(' ');
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return parts[0][0].toUpperCase() + parts.last[0].toUpperCase();
+    _profileFuture = FirebaseFirestore.instance
+        .collection("users")
+        .doc(_user!.uid)
+        .get();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (user == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text("Veuillez vous connecter pour voir votre profil."),
-        ),
-      );
-    }
-
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: FutureBuilder<DocumentSnapshot>(
+      backgroundColor: const Color(0xFFF5F7FA),
+      body: FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         future: _profileFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
-            return Center(
-              child: Text('Erreur de chargement du profil: ${snapshot.error}'),
-            );
-          }
 
-          final Map<String, dynamic> userData =
-              snapshot.data?.data() as Map<String, dynamic>? ?? {};
-          final String fullName = userData['name'] ?? 'Utilisateur';
-          final String email = user!.email ?? 'Non renseigné';
-          final String phoneNumber = userData['phoneNumber'] ?? 'Non renseigné';
-          final String memberSince = userData['memberSince'] ?? 'Date inconnue';
-          final String initials = _getInitials(fullName);
+          final data = snapshot.data!.data() ?? {};
+
+          final String name = data["fullName"] ??
+              data["username"] ??
+              data["name"] ??
+              "Utilisateur";
+
+          final String email = _user?.email ?? "Aucun email";
+          final String phone = data["phoneNumber"] ?? "Aucun numéro";
+          final String memberSince = data["memberSince"] ?? "Inconnu";
 
           return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                _buildHeader(context, fullName, email, initials),
-                _buildStatsCard(),
-                const SizedBox(height: 20),
-                _buildMenuSection(),
-                const SizedBox(height: 20),
-                _buildAccountInfoSection(phoneNumber, memberSince),
+                _buildPremiumHeader(name, email),
+                const SizedBox(height: 25),
+
+                _buildGlassCard(),
+                const SizedBox(height: 25),
+
+                _buildSectionTitle("Général"),
+                _buildMenuItem("Modifier le profil", LucideIcons.user),
+                _buildMenuItem("Notifications", LucideIcons.bell),
+                _buildMenuItem("Favoris", LucideIcons.heart, iconColor: Colors.redAccent),
+
                 const SizedBox(height: 30),
-                _buildLogoutButton(context),
+
+                _buildSectionTitle("Informations du compte"),
+                _buildInfoCard(phone, memberSince),
+
+                const SizedBox(height: 30),
+
+                _buildSectionTitle("Paramètres"),
+                _buildMenuItem("Langue", LucideIcons.languages),
+                _buildMenuItem("Confidentialité", LucideIcons.shield),
+                _buildMenuItem(
+                  "Se déconnecter",
+                  LucideIcons.logOut,
+                  iconColor: Colors.redAccent,
+                  textColor: Colors.redAccent,
+                ),
+
                 const SizedBox(height: 40),
               ],
             ),
@@ -86,299 +87,220 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildHeader(
-    BuildContext context,
-    String fullName,
-    String email,
-    String initials,
-  ) {
+  // ---------------------------
+  // PREMIUM HEADER AVEC AVATAR FIXE
+  // ---------------------------
+  Widget _buildPremiumHeader(String name, String email) {
     return Container(
-      height: 250,
+      height: 260,
+      width: double.infinity,
       decoration: const BoxDecoration(
-        color: Color(0xFF1976D2),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+        gradient: LinearGradient(
+          colors: [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(45),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 40.0, left: 20, right: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Mon Profil',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.white,
+                backgroundImage: const AssetImage(
+                  "images/avatar_pro.jpg", // ← Mets une belle image ici
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 35,
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1976D2),
-                    ),
+
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    LucideIcons.badgeCheck,
+                    size: 22,
+                    color: Colors.lightBlueAccent,
                   ),
                 ),
-                const SizedBox(width: 15),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      fullName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      email,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: Colors.white54),
-                      ),
-                      child: const Text(
-                        'Profil vérifié',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatsCard() {
-    return Transform.translate(
-      offset: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Card(
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+              )
+            ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                StreamBuilder<QuerySnapshot>(
-                  stream: _firestore
-                      .collection("Bookings")
-                      .where("userId", isEqualTo: user!.uid)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    final count = snapshot.data?.docs.length.toString() ?? '0';
-                    return _buildStatItem(count, 'Réservations');
-                  },
-                ),
-                _buildDivider(),
-                StreamBuilder<QuerySnapshot>(
-                  stream: _firestore
-                      .collection("Favorites")
-                      .where("userId", isEqualTo: user!.uid)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    final count = snapshot.data?.docs.length.toString() ?? '0';
-                    return _buildStatItem(count, 'Favoris');
-                  },
-                ),
-                _buildDivider(),
-                _buildStatItem('12', 'Avis'),
-              ],
+
+          const SizedBox(height: 12),
+
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 20,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Container(height: 40, width: 1, color: Colors.grey[300]);
-  }
-
-  Widget _buildStatItem(String count, String label) {
-    return Column(
-      children: [
-        Text(
-          count,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF1976D2),
+          const SizedBox(height: 4),
+          Text(
+            email,
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
-        ),
-        const SizedBox(height: 5),
-        Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
-      ],
-    );
-  }
-
-  Widget _buildMenuSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Column(
-        children: [
-          _buildMenuItem(Icons.calendar_today, 'Mes réservations', null),
-          _buildMenuItem(Icons.favorite_border, 'Favoris', null),
-          _buildMenuItem(Icons.home_work_outlined, 'Devenir hôte', null),
-          _buildMenuItem(Icons.settings_outlined, 'Paramètres', null),
         ],
       ),
     );
   }
 
-  // --- FONCTION CORRIGÉE AVEC LA LOGIQUE DE NAVIGATION ---
-  Widget _buildMenuItem(IconData icon, String title, String? count) {
-    return Column(
-      children: [
-        ListTile(
-          leading: Icon(icon, color: Colors.grey[700]),
-          title: Text(title, style: const TextStyle(fontSize: 16)),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (count != null)
-                Text(count, style: TextStyle(color: Colors.grey[600])),
-              const Icon(Icons.chevron_right, color: Colors.grey),
+  // ---------------------------
+  // GLASSMORPHIC CARD
+  // ---------------------------
+  Widget _buildGlassCard() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          width: 340,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            color: Colors.white.withOpacity(0.35),
+            border: Border.all(color: Colors.white.withOpacity(0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12.withOpacity(0.06),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              )
             ],
           ),
-          onTap: () {
-            // Logique de navigation
-            if (title == 'Paramètres') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsPage()),
-              );
-            } else if (title == 'Mes réservations') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const BookingDashboardPage()),
-              );
-            }
-            // Vous pouvez ajouter d'autres navigations ici (ex: 'Favoris')
-          },
+          child: Column(
+            children: const [
+              Text(
+                "Bon retour !",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                "Gérez vos informations personnelles et vos paramètres.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.black54),
+              )
+            ],
+          ),
         ),
-        Divider(height: 1, color: Colors.grey[200]),
-      ],
+      ),
     );
   }
-  // -------------------------------------------------------
 
-  Widget _buildAccountInfoSection(String phoneNumber, String memberSince) {
+  // ---------------------------  
+  Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Informations du compte',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: 10),
-          Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildInfoRow('Téléphone', phoneNumber),
-                  const SizedBox(height: 10),
-                  _buildInfoRow('Membre depuis', memberSince),
-                  const SizedBox(height: 10),
-                  _buildInfoRow('Langue', 'Français, العربية'),
-                ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------  
+  Widget _buildMenuItem(String title, IconData icon,
+      {Color? iconColor, Color? textColor}) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          )
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: iconColor ?? Colors.blueGrey),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                color: textColor ?? Colors.black87,
               ),
             ),
           ),
+          Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey.shade400)
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------  
+  Widget _buildInfoCard(String phone, String memberSince) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          )
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildInfoRow("Téléphone", phone),
+          const SizedBox(height: 16),
+          _buildInfoRow("Membre depuis", memberSince),
         ],
       ),
     );
   }
 
   Widget _buildInfoRow(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        SizedBox(
+          width: 120,
+          child: Text(label, style: const TextStyle(color: Colors.grey)),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
       ],
     );
   }
-
-  Widget _buildLogoutButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: TextButton.icon(
-        onPressed: () async {
-          await FirebaseAuth.instance.signOut();
-          ScaffoldMessenger.of(
-            // ignore: use_build_context_synchronously
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Déconnexion réussie.')));
-          // Vous devriez ajouter ici une navigation vers la page de connexion
-        },
-        icon: const Icon(Icons.logout, color: Colors.red),
-        label: const Text(
-          'Se déconnecter',
-          style: TextStyle(
-            color: Colors.red,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          minimumSize: const Size(double.infinity, 0),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: const BorderSide(color: Colors.red, width: 1),
-          ),
-        ),
-      ),
-    );
-  }
 }
+

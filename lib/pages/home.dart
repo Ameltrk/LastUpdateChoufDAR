@@ -1,7 +1,8 @@
-
-import 'package:booking_app/pages/detail_page.dart';
+import 'package:booking_app/pages/detail_page.dart'; 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
+
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -13,38 +14,127 @@ class Home extends StatefulWidget {
 class _HomePageState extends State<Home> {
   String? selectedCategory;
 
-  // 🔍 Search Fields
   String searchQuery = "";
   DateTime? arrivalDate;
   DateTime? departureDate;
 
+
+
+
   final List<Map<String, dynamic>> categories = [
     {"id": "vacation", "label": "Vacances", "icon": Icons.beach_access},
     {"id": "business", "label": "Affaires", "icon": Icons.work},
-    {"id": "family", "label": "Famille", "icon": Icons.people},
+    {"id": "family", "label": "Famille", "icon": Icons.people}
+
+    
+
+
+
   ];
+
+  LinearGradient blueGradient = const LinearGradient(
+    colors: [
+      Color(0xFF1D4ED8),
+      Color(0xFF1E3A8A),
+    ],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text("choufDAR"),
-        backgroundColor: const Color(0xFF1E3C72),
+
+      // ⭐ APPBAR GRADIENT
+appBar: PreferredSize(
+  preferredSize: const Size.fromHeight(80),
+  child: Container(
+    decoration: BoxDecoration(
+      gradient: blueGradient,
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(30),
+        bottomRight: Radius.circular(30),
       ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black26,
+          blurRadius: 6,
+          offset: Offset(0, 3),
+        ),
+      ],
+    ),
+    child: SafeArea(
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Bonjour, Nihad",
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.waving_hand,
+              color: Colors.white,
+              size: 26,
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+),
+
+
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Trouvez votre séjour idéal",
-                style: TextStyle(fontSize: 18, color: Colors.black54),
+
+              // ⭐ TITRE AVEC GRADIENT TEXTE
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (bounds) =>
+                          blueGradient.createShader(bounds),
+                      child: const Text(
+                        "Trouvez votre séjour idéal ",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white, // masked
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text("🏖️", style: TextStyle(fontSize: 24)),
+                  ],
+                ),
               ),
+
               const SizedBox(height: 20),
 
-              // 🔵 🔵 🔵 FULL SEARCH UI (React-style)
+              // -------------------- SEARCH UI --------------------
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -53,7 +143,7 @@ class _HomePageState extends State<Home> {
                     BoxShadow(
                       color: Colors.black12,
                       blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
@@ -61,11 +151,13 @@ class _HomePageState extends State<Home> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 🔍 Destination Input
+
+                    // Destination
                     TextField(
                       decoration: InputDecoration(
                         hintText: "Où souhaitez-vous aller ?",
-                        prefixIcon: const Icon(Icons.location_on_outlined, color: Colors.grey),
+                        prefixIcon: const Icon(Icons.location_on_outlined,
+                            color: Colors.grey),
                         filled: true,
                         fillColor: Colors.grey[50],
                         border: OutlineInputBorder(
@@ -80,78 +172,38 @@ class _HomePageState extends State<Home> {
 
                     const SizedBox(height: 12),
 
-                    // 🗓️ Date Pickers Row
+                    // Dates
                     Row(
                       children: [
                         Expanded(
-                          child: GestureDetector(
+                          child: buildDateBox(
+                            label: arrivalDate == null
+                                ? "Arrivée"
+                                : arrivalDate.toString().split(" ")[0],
                             onTap: () async {
                               DateTime? date = await showDatePicker(
                                 context: context,
                                 firstDate: DateTime.now(),
                                 lastDate: DateTime(2100),
                               );
-                              if (date != null) {
-                                setState(() => arrivalDate = date);
-                              }
+                              if (date != null) setState(() => arrivalDate = date);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 14, horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[50],
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.calendar_today_outlined,
-                                      size: 16, color: Colors.grey),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    arrivalDate == null
-                                        ? "Arrivée"
-                                        : arrivalDate.toString().split(" ")[0],
-                                    style: const TextStyle(fontSize: 14),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: GestureDetector(
+                          child: buildDateBox(
+                            label: departureDate == null
+                                ? "Départ"
+                                : departureDate.toString().split(" ")[0],
                             onTap: () async {
                               DateTime? date = await showDatePicker(
                                 context: context,
                                 firstDate: DateTime.now(),
                                 lastDate: DateTime(2100),
                               );
-                              if (date != null) {
-                                setState(() => departureDate = date);
-                              }
+                              if (date != null) setState(() => departureDate = date);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 14, horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[50],
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.calendar_today_outlined,
-                                      size: 16, color: Colors.grey),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    departureDate == null
-                                        ? "Départ"
-                                        : departureDate.toString().split(" ")[0],
-                                    style: const TextStyle(fontSize: 14),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ],
@@ -159,22 +211,33 @@ class _HomePageState extends State<Home> {
 
                     const SizedBox(height: 16),
 
-                    // 🔎 Search Button
+                    // ⭐ BOUTON RECHERCHER (GRADIENT)
                     SizedBox(
                       width: double.infinity,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E3C72),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                         ),
-                        icon: const Icon(Icons.search, size: 20),
-                        label: const Text("Rechercher", style: TextStyle(fontSize: 16)),
-                        onPressed: () {
-                          setState(() {});
-                        },
+                        onPressed: () => setState(() {}),
+                        child: Ink(
+                          decoration: BoxDecoration(
+                            gradient: blueGradient,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            child: const Text(
+                              "Rechercher",
+                              style: TextStyle(fontSize: 16, color: Color.fromARGB(255, 252, 252, 252)),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -183,10 +246,13 @@ class _HomePageState extends State<Home> {
 
               const SizedBox(height: 25),
 
-              // 🔥 Categories
-              const Text(
-                "Catégories",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              // -------------------- CATEGORIES --------------------
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Catégories",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ),
               const SizedBox(height: 12),
 
@@ -195,7 +261,9 @@ class _HomePageState extends State<Home> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: categories.map((category) {
-                    final bool isSelected = selectedCategory == category["id"];
+                    final bool isSelected =
+                        selectedCategory == category["id"];
+
                     return GestureDetector(
                       onTap: () {
                         setState(() {
@@ -205,28 +273,30 @@ class _HomePageState extends State<Home> {
                       },
                       child: Container(
                         margin: const EdgeInsets.only(right: 10),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
-                          color: isSelected
-                              ? const Color(0xFF1E3C72)
-                              : Colors.white,
+
+                          // ⭐ GRADIENT en cas de sélection
+                          gradient: isSelected ? blueGradient : null,
+                          color: isSelected ? null : Colors.white,
+
                           border: Border.all(color: Colors.grey.shade300),
                         ),
                         child: Row(
                           children: [
-                            Icon(category["icon"],
-                                size: 16,
-                                color:
-                                    isSelected ? Colors.white : Colors.black87),
+                            Icon(
+                              category["icon"],
+                              size: 16,
+                              color: isSelected ? Colors.white : Colors.black87,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               category["label"],
                               style: TextStyle(
-                                color:
-                                    isSelected ? Colors.white : Colors.black87,
-                              ),
+                                  color:
+                                      isSelected ? Colors.white : Colors.black87),
                             ),
                           ],
                         ),
@@ -238,14 +308,17 @@ class _HomePageState extends State<Home> {
 
               const SizedBox(height: 30),
 
-              // 🔥 Title
-              const Text(
-                "Recommandations",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Recommandations",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
               ),
+
               const SizedBox(height: 10),
 
-              // 🔹 StreamBuilder for Firebase properties
+              // -------------------- FIREBASE LIST --------------------
               StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection("Place")
@@ -262,222 +335,124 @@ class _HomePageState extends State<Home> {
                     return const Center(child: Text("Aucune propriété disponible."));
                   }
 
-                  // return Column(
-                  //   children: docs.map((doc) {
-                  //     final data = doc.data() as Map<String, dynamic>;
-                  //     return Card(
-                  //       margin: const EdgeInsets.only(bottom: 16),
-                  //       clipBehavior: Clip.hardEdge,
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius: BorderRadius.circular(16),
-                  //       ),
-                  //       child: Column(
-                  //         crossAxisAlignment: CrossAxisAlignment.start,
-                  //         children: [
-                  //           data["Image"] != null &&
-                  //                   data["Image"] != ""
-                  //               ? Image.network(
-                  //                   data["Image"],
-                  //                   height: 180,
-                  //                   width: double.infinity,
-                  //                   fit: BoxFit.cover,
-                  //                 )
-                  //               : Container(
-                  //                   height: 180,
-                  //                   color: Colors.grey[300],
-                  //                   child: const Center(
-                  //                       child: Icon(Icons.image, size: 50)),
-                  //                 ),
-                  //           Padding(
-                  //             padding: const EdgeInsets.all(12),
-                  //             child: Column(
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text(data["PlaceName"] ?? "",
-                  //                     style: const TextStyle(
-                  //                         fontWeight: FontWeight.bold,
-                  //                         fontSize: 16)),
-                  //                 const SizedBox(height: 5),
-                  //                 Row(
-                  //                   children: [
-                  //                     const Icon(Icons.location_on_outlined,
-                  //                         size: 16, color: Colors.grey),
-                  //                     const SizedBox(width: 4),
-                  //                     Text(data["PlaceAddress"] ?? "",
-                  //                         style: const TextStyle(
-                  //                             color: Colors.grey,
-                  //                             fontSize: 13)),
-                  //                   ],
-                  //                 ),
-                  //                 const SizedBox(height: 8),
-                  //                 Text(
-                  //                   "${data["PlaceCharges"] ?? "-"} DA / nuit",
-                  //                   style: const TextStyle(
-                  //                       color: Color(0xFF1E3C72),
-                  //                       fontWeight: FontWeight.bold),
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           )
-                  //         ],
-                  //       ),
-                  //     );
-                  //   }).toList(),
-                  // );
-//  return SizedBox(
-//   height: 260, // enough to show card + padding
-//   child: ListView(
-//     scrollDirection: Axis.horizontal,
-//     children: docs.map((doc) {
-//       final data = doc.data() as Map<String, dynamic>;
-//       return Container(
-//         width: 200, // card width
-//         margin: const EdgeInsets.only(right: 16),
-//         child: Card(
-//           clipBehavior: Clip.hardEdge,
-//           shape: RoundedRectangleBorder(
-//             borderRadius: BorderRadius.circular(16),
-//           ),
-//           child: Column(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               data["Image"] != null && data["Image"] != ""
-//                   ? Image.network(
-//                       data["Image"],
-//                       height: 120,
-//                       width: double.infinity,
-//                       fit: BoxFit.cover,
-//                     )
-//                   : Container(
-//                       height: 120,
-//                       color: Colors.grey[300],
-//                       child: const Center(
-//                           child: Icon(Icons.image, size: 50)),
-//                     ),
-//               Padding(
-//                 padding: const EdgeInsets.all(8),
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text(data["PlaceName"] ?? "",
-//                         style: const TextStyle(
-//                             fontWeight: FontWeight.bold, fontSize: 14)),
-//                     const SizedBox(height: 4),
-//                     Row(
-//                       children: [
-//                         const Icon(Icons.location_on_outlined,
-//                             size: 14, color: Colors.grey),
-//                         const SizedBox(width: 4),
-//                         Expanded(
-//                           child: Text(data["PlaceAddress"] ?? "",
-//                               style: const TextStyle(
-//                                   color: Colors.grey, fontSize: 12),
-//                               overflow: TextOverflow.ellipsis),
-//                         ),
-//                       ],
-//                     ),
-//                     const SizedBox(height: 6),
-//                     Text(
-//                       "${data["PlaceCharges"] ?? "-"} DA / nuit",
-//                       style: const TextStyle(
-//                           color: Color(0xFF1E3C72),
-//                           fontWeight: FontWeight.bold),
-//                     ),
-//                   ],
-//                 ),
-//               )
-//             ],
-//           ),
-//         ),
-//       );
-//     }).toList(),
-//   ),
-// );
-return SizedBox(
-  height: 260,
-  child: ListView(
-    scrollDirection: Axis.horizontal,
-    children: docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
-      return GestureDetector(
-        onTap: () {
-          // Navigate to DetailPage with the selected place data
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DetailPage(placeData: data),
-            ),
-          );
-        },
-        child: Container(
-          width: 200,
-          margin: const EdgeInsets.only(right: 16),
-          child: Card(
-            clipBehavior: Clip.hardEdge,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                data["Image"] != null && data["Image"] != ""
-                    ? Image.network(
-                        data["Image"],
-                        height: 120,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      )
-                    : Container(
-                        height: 120,
-                        color: Colors.grey[300],
-                        child: const Center(
-                            child: Icon(Icons.image, size: 50)),
-                      ),
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(data["PlaceName"] ?? "",
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 14)),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_outlined,
-                              size: 14, color: Colors.grey),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(data["PlaceAddress"] ?? "",
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 12),
-                                overflow: TextOverflow.ellipsis),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        "${data["PlaceCharges"] ?? "-"} DA / nuit",
-                        style: const TextStyle(
-                            color: Color(0xFF1E3C72),
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
-        ),
-      );
-    }).toList(),
-  ),
-);
+                  return SizedBox(
+                    height: 320,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: docs.map((doc) {
+                        final data = doc.data() as Map<String, dynamic>;
 
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    DetailPage(placeData: data),
+                              ),
+                            );
+                          },
+                          child: buildPlaceCard(context, data),
+                        );
+                      }).toList(),
+                    ),
+                  );
                 },
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // -------------------- DATE PICKER BOX --------------------
+  Widget buildDateBox({required String label, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today_outlined,
+                size: 16, color: Colors.grey),
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(fontSize: 14)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // -------------------- PLACE CARD --------------------
+  Widget buildPlaceCard(BuildContext context, Map<String, dynamic> data) {
+    return Container(
+      width: MediaQuery.of(context).size.width * 0.8,
+      margin: const EdgeInsets.only(right: 16),
+      child: Card(
+        elevation: 4,
+        clipBehavior: Clip.hardEdge,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            data["Image"] != null && data["Image"] != ""
+                ? Image.network(
+                    data["Image"],
+                    height: 200,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                : Container(
+                    height: 180,
+                    color: Colors.grey[300],
+                    child: const Center(child: Icon(Icons.image, size: 50)),
+                  ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data["PlaceName"] ?? "",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 18),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined,
+                          size: 16, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          data["PlaceAddress"] ?? "",
+                          style:
+                              const TextStyle(color: Colors.grey, fontSize: 14),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // ⭐ Prix gardé en bleu stable
+                  Text(
+                    "${data["PlaceCharges"] ?? "-"} DA / nuit",
+                    style: const TextStyle(
+                      color: Color(0xFF1E3A72),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          ],
         ),
       ),
     );

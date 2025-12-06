@@ -1,3 +1,4 @@
+import 'package:booking_app/pages/login.dart';
 import 'package:booking_app/pages/signup.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class _LandingPageState extends State<LandingPage>
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
-    // Repeat the animation in a bounce manner
+    // Répète l'animation en va-et-vient
     _controller.repeat(reverse: true);
   }
 
@@ -41,6 +42,12 @@ class _LandingPageState extends State<LandingPage>
 
   @override
   Widget build(BuildContext context) {
+    LinearGradient blueGradient = const LinearGradient(
+      colors: [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -48,19 +55,19 @@ class _LandingPageState extends State<LandingPage>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Logo t3 app 
+              // Logo
               Image.asset(
-                "images/logoo.png", 
-                height: 350,
-                width: 350,
+                "images/logoo.png",
+                height: 300,
+                width: 300,
                 fit: BoxFit.contain,
               ),
 
               const SizedBox(height: 20),
 
-              // Slogan
+              // Slogan en français
               const Text(
-                "ChoufDAR - Find Your Space Easily",
+                "ChoufDAR - Trouvez votre espace facilement",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -71,21 +78,27 @@ class _LandingPageState extends State<LandingPage>
 
               const SizedBox(height: 50),
 
-              // Animated arrow
+              // Flèche animée avec dégradé bleu
               SlideTransition(
                 position: _arrowAnimation,
                 child: GestureDetector(
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                          builder: (context) => const Signup()),
+                      MaterialPageRoute(builder: (context) => const Login()),
                     );
                   },
                   child: Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1E3C72),
+                    decoration: BoxDecoration(
+                      gradient: blueGradient,
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.blue.shade200.withOpacity(0.5),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     padding: const EdgeInsets.all(16),
                     child: const Icon(
